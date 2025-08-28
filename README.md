@@ -1,170 +1,192 @@
-# TP 2a - Spring Security : Hashage
+# 🧪 Guide de Test - TP 2b Cookies
 
-**Formation Java Spring Boot - Diginamic**  
-**Étudiant :** Matthieu  
-**Sujet :** Hashage et sécurité cryptographique
+## 🚀 Démarrage de l'application
 
-## 🎯 Objectifs pédagogiques
-
-Ce TP vous permet de comprendre et maîtriser :
-
-- **SHA-256** : Fonction de hash cryptographique standard
-- **Proof of Work** : Mécanisme de consensus blockchain
-- **BCrypt** : Hash adaptatif pour mots de passe
-- **HMAC-SHA256** : Hash authentifié avec clé secrète
-
-## 🏗️ Structure du projet
-
-```
-spring-security-tp2a/
-├── pom.xml
-├── src/main/java/com/diginamic/security/
-│   ├── MainTP2a.java           # Orchestrateur principal
-│   ├── Sha256Part1.java        # Partie 1 : SHA-256 simple
-│   ├── Sha256Part2.java        # Partie 2 : Proof of Work
-│   ├── BcryptPart3.java        # Partie 3 : BCrypt
-│   └── HmacPart4.java          # Partie 4 : HMAC-SHA256
-└── README.md
-```
-
-## 🚀 Installation et exécution
-
-### Prérequis
-
-- Java 17+
-- Maven 3.8+
-- IDE (IntelliJ IDEA recommandé)
-
-### Étapes d'installation
-
-1. **Créer le projet Maven**
-   ```bash
-   mkdir spring-security-tp2a
-   cd spring-security-tp2a
-   ```
-
-2. **Copier le pom.xml** (voir artifact pom_xml)
-
-3. **Créer l'arborescence des packages**
-   ```bash
-   mkdir -p src/main/java/com/diginamic/security
-   ```
-
-4. **Copier les classes Java** dans le package `com.diginamic.security`
-
-5. **Compiler le projet**
+1. **Compiler et lancer**
    ```bash
    mvn clean compile
+   mvn spring-boot:run
    ```
 
-### Exécution
+2. **Vérifier le démarrage**
+   - Console doit afficher le banner du TP
+   - Application accessible sur `http://localhost:8080`
 
-#### Option 1 : Exécution via Maven
+## 🍪 Tests des endpoints
 
+### Test 1 : Endpoint principal du TP
+
+#### Avec Postman
+1. **Créer une nouvelle requête GET**
+   - URL : `http://localhost:8080/get-cookie`
+   - Méthode : `GET`
+
+2. **Envoyer la requête**
+   - Réponse attendue : `"cookie posé avec succès"`
+   - Status : `200 OK`
+
+3. **Visualiser le cookie**
+   - Onglet **"Cookies"** dans Postman
+   - Voir le cookie `diginamic_session` avec sa valeur
+
+4. **Examiner les headers de réponse**
+   - Header `Set-Cookie` visible dans la réponse
+   - Format : `diginamic_session=matthieu_tp2b_[timestamp]`
+
+#### Avec le navigateur
+1. **Ouvrir** `http://localhost:8080/get-cookie`
+2. **Ouvrir DevTools** (F12)
+3. **Aller à l'onglet Application/Storage > Cookies**
+4. **Vérifier** le cookie `diginamic_session`
+
+#### Avec curl
 ```bash
-# Classe principale avec menu interactif
-mvn exec:java -Dexec.mainClass="com.diginamic.security.MainTP2a"
+# Créer et sauvegarder les cookies
+curl -c cookies.txt -v http://localhost:8080/get-cookie
 
-# Ou exécuter une partie spécifique
-mvn exec:java -Dexec.mainClass="com.diginamic.security.Sha256Part1"
-mvn exec:java -Dexec.mainClass="com.diginamic.security.Sha256Part2"  
-mvn exec:java -Dexec.mainClass="com.diginamic.security.BcryptPart3"
-mvn exec:java -Dexec.mainClass="com.diginamic.security.HmacPart4"
+# Voir le contenu du fichier cookies
+cat cookies.txt
+
+# Utiliser les cookies dans une autre requête
+curl -b cookies.txt http://localhost:8080/read-cookie
 ```
 
-#### Option 2 : Exécution via IDE
+### Test 2 : Lecture des cookies
 
-1. Ouvrir le projet dans votre IDE
-2. Exécuter `MainTP2a.main()` pour le menu interactif
-3. Ou exécuter directement chaque partie individuellement
+#### Endpoint : `/read-cookie`
+```bash
+curl -b cookies.txt http://localhost:8080/read-cookie
+```
 
-## 📚 Détail des parties
+**Réponse attendue :**
+```json
+{
+  "message": "Cookies trouvés : 1",
+  "cookies": {
+    "diginamic_session": "matthieu_tp2b_1234567890"
+  },
+  "details": [...]
+}
+```
 
-### Partie 1 : SHA-256 Hash simple
+### Test 3 : Cookie sécurisé
 
-**Objectif :** Comprendre le hash SHA-256 basique
+#### Endpoint : `/get-secure-cookie`
+- Test avec Postman ou navigateur
+- Observer les options de sécurité (HttpOnly, SameSite, etc.)
 
-**Concepts clés :**
-- `MessageDigest.getInstance("SHA-256")`
-- Conversion bytes → hexadécimal
-- Déterminisme du hash (même entrée = même sortie)
+### Test 4 : Suppression de cookie
 
-**Résultat attendu :** Hash de tous les prénoms de votre classe
+#### Endpoint : `/delete-cookie`
+```bash
+# Supprimer le cookie par défaut
+curl -b cookies.txt -c cookies.txt http://localhost:8080/delete-cookie
 
-### Partie 2 : Proof of Work (Mining)
+# Supprimer un cookie spécifique
+curl -b cookies.txt -c cookies.txt "http://localhost:8080/delete-cookie?name=diginamic_session"
+```
 
-**Objectif :** Simuler le principe du mining blockchain
+### Test 5 : Informations système
 
-**Concepts clés :**
-- Recherche de nonce (nombre arbitraire)
-- Condition : hash commençant par "0000"
-- Complexité computationnelle
+#### Endpoint : `/cookie-info`
+- Donne des infos sur l'état actuel des cookies
+- Instructions de test incluses dans la réponse
 
-**Résultat attendu :** Plus petit nonce pour chaque prénom
+## 🔍 Points de vérification
 
-⚠️ **Attention :** Cette partie peut prendre plusieurs minutes selon votre machine !
+### Dans Postman
+- [ ] Cookie visible dans l'onglet "Cookies"
+- [ ] Header `Set-Cookie` dans la réponse
+- [ ] Persistence du cookie entre les requêtes
 
-### Partie 3 : BCrypt adaptatif
+### Dans le navigateur
+- [ ] F12 > Application > Cookies > localhost:8080
+- [ ] Cookie `diginamic_session` présent
+- [ ] Valeur du cookie cohérente
 
-**Objectif :** Comprendre le hash sécurisé pour mots de passe
+### Tests avancés
+- [ ] Cookies multiples (`/test-multiple-cookies`)
+- [ ] Options de sécurité (`/get-secure-cookie`)
+- [ ] Suppression (`/delete-cookie`)
+- [ ] Lecture après suppression
 
-**Concepts clés :**
-- `BCryptPasswordEncoder` de Spring Security
-- Sel aléatoire intégré
-- Fonction `matches()` pour vérification
-- Coût adaptatif
+## 🐛 Résolution de problèmes
 
-**Résultat attendu :** Comprendre pourquoi deux hash du même mot de passe sont différents mais `matches()` fonctionne
+### Le cookie n'apparaît pas
+1. **Vérifier la réponse HTTP**
+   - Status 200 OK ?
+   - Header `Set-Cookie` présent ?
 
-### Partie 4 : HMAC-SHA256
+2. **Dans Postman**
+   - Onglet "Cookies" activé ?
+   - Domain correct (localhost) ?
 
-**Objectif :** Hash authentifié avec clé secrète
+3. **Dans le navigateur**
+   - DevTools ouvert avant la requête ?
+   - Cookies autorisés ?
 
-**Concepts clés :**
-- `Mac.getInstance("HmacSHA256")`
-- Authentification ET intégrité
-- Recherche de clé par force brute
+### Erreur 403/401
+- Vérifier que `SecurityConfig` désactive l'authentification
+- Redémarrer l'application
 
-**Défi :** Trouver la clé secrète qui transforme "Diginamic c'est chouette" en "rFmL9AfdBKWnjSnRAxF/vLMvZXk1S+zUR21tjzVXrkA="
+### Port déjà utilisé
+```bash
+# Vérifier les processus sur le port 8080
+netstat -ano | findstr :8080
 
-## 🔍 Points d'attention pour l'apprentissage
+# Ou changer le port dans application.properties
+server.port=8081
+```
 
-### Sécurité
-- **SHA-256** : Rapide mais inadapté aux mots de passe (vulnérable aux rainbow tables)
-- **BCrypt** : Lent par design, résistant aux attaques par dictionnaire
-- **HMAC** : Authentification cryptographique, utilisé dans les API
+## 📊 Résultats attendus
 
-### Performance
-- **SHA-256** : Très rapide (millions de hash/seconde)
-- **Proof of Work** : Intentionnellement coûteux (sécurité blockchain)
-- **BCrypt** : Lent adaptatif (facteur de coût configurable)
+### Endpoint `/get-cookie`
+```http
+HTTP/1.1 200 OK
+Set-Cookie: diginamic_session=matthieu_tp2b_1693123456789
+Content-Type: text/plain
+Content-Length: 27
 
-### Cas d'usage
-- **SHA-256** : Intégrité de fichiers, blockchain
-- **BCrypt** : Stockage de mots de passe
-- **HMAC** : JWT tokens, API signatures
+cookie posé avec succès
+```
 
-## 🎯 Questions de révision
+### Dans Postman - Onglet Cookies
+```
+Name: diginamic_session
+Value: matthieu_tp2b_1693123456789
+Domain: localhost
+Path: /
+```
 
-1. Pourquoi BCrypt génère-t-il un hash différent à chaque fois ?
-2. Comment fonctionne la fonction `matches()` de BCrypt ?
-3. Quelle est la différence entre hash et HMAC ?
-4. Pourquoi le Proof of Work sécurise-t-il la blockchain ?
-5. Dans quels cas utiliser SHA-256 vs BCrypt ?
+### Dans le navigateur - DevTools
+```
+Name: diginamic_session
+Value: matthieu_tp2b_1693123456789
+Domain: localhost
+Path: /
+Expires/Max-Age: Session
+Size: 45
+HttpOnly: false
+Secure: false
+SameSite: Lax
+```
 
-## 🚀 Aller plus loin
+## 🎯 Validation du TP
 
-### Extensions possibles
-- Implémenter d'autres algorithmes (Argon2, PBKDF2)
-- Créer une API REST avec authentification JWT
-- Mesurer les performances de chaque algorithme
-- Implémenter un mini-blockchain
+✅ **Critères de réussite :**
+1. Application Spring Boot démarre correctement
+2. Endpoint `/get-cookie` répond 200 OK
+3. Cookie visible dans Postman ET navigateur
+4. Cookie persiste entre les requêtes
+5. Valeur du cookie conforme (nom + timestamp)
 
-### Ressources
-- [Spring Security Crypto Reference](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html)
-- [OWASP Password Storage Guide](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
-- [RFC 2104 - HMAC](https://tools.ietf.org/html/rfc2104)
+## 🚀 Extensions possibles
+
+1. **Ajouter d'autres endpoints** (lecture, suppression)
+2. **Tester les options de sécurité** (HttpOnly, Secure, SameSite)
+3. **Gérer l'expiration** des cookies
+4. **Créer une session** utilisateur complète
 
 ---
 
-**Bon apprentissage ! 🎓**
+**Bon test ! 🍪**
