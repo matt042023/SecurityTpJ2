@@ -1,192 +1,202 @@
-# 🧪 Guide de Test - TP 2b Cookies
+# TP 2c - Spring Security : JWT 🔐
 
-## 🚀 Démarrage de l'application
+**Formation Java Spring Boot - Diginamic**  
+**Étudiant :** Matthieu  
+**Sujet :** JSON Web Token (JWT) et authentification
 
-1. **Compiler et lancer**
-   ```bash
-   mvn clean compile
-   mvn spring-boot:run
-   ```
+## 🎯 Objectifs pédagogiques
 
-2. **Vérifier le démarrage**
-   - Console doit afficher le banner du TP
-   - Application accessible sur `http://localhost:8080`
+Ce TP permet de comprendre et maîtriser :
 
-## 🍪 Tests des endpoints
+- **Analyse et validation** de tokens JWT existants
+- **Génération de tokens JWT** avec Spring Boot
+- **Authentification stateless** avec JWT
+- **Intégration base de données** avec JPA/Hibernate
+- **Sécurisation d'API REST** avec tokens JWT
 
-### Test 1 : Endpoint principal du TP
+## 📋 Énoncé du TP
 
-#### Avec Postman
-1. **Créer une nouvelle requête GET**
-   - URL : `http://localhost:8080/get-cookie`
-   - Méthode : `GET`
+### Partie 1 : Compréhension JWT
+- Projet Maven avec analyse de JWT existants
+- Validation de tokens fournis dans l'énoncé
+- Décodage d'un JWT "mystère"
+- Test de clés secrètes suggérées
 
-2. **Envoyer la requête**
-   - Réponse attendue : `"cookie posé avec succès"`
-   - Status : `200 OK`
+### Partie 2 : Endpoints JWT basiques
+- Endpoint `/login` (POST) recevant un objet UserApp
+- Service `JwtAuthenticationService`
+- Endpoint `/create-jwt` retournant un token
+- Endpoint `/get-jwt` pour visualiser le JWT
 
-3. **Visualiser le cookie**
-   - Onglet **"Cookies"** dans Postman
-   - Voir le cookie `diginamic_session` avec sa valeur
+### Partie 3 : Authentification complète avec BDD
+- Modèle `UserApp` en base de données
+- Système de création d'utilisateurs
+- Endpoint POST retournant un JWT si credentials valides
+- Subject du JWT = username
+- Endpoint GET `/verify-jwt/{jwt}` retournant true/false
 
-4. **Examiner les headers de réponse**
-   - Header `Set-Cookie` visible dans la réponse
-   - Format : `diginamic_session=matthieu_tp2b_[timestamp]`
+## 🏗️ Architecture du projet
 
-#### Avec le navigateur
-1. **Ouvrir** `http://localhost:8080/get-cookie`
-2. **Ouvrir DevTools** (F12)
-3. **Aller à l'onglet Application/Storage > Cookies**
-4. **Vérifier** le cookie `diginamic_session`
+```
+spring-security-tp2c/
+├── pom.xml
+├── src/main/java/com/diginamic/
+│   ├── SpringSecurityJwtApplication.java     # Application principale
+│   ├── jwt/
+│   │   └── JwtPart1.java                     # Partie 1 : Analyse JWT
+│   ├── model/
+│   │   └── UserApp.java                      # Entité utilisateur
+│   ├── repository/
+│   │   └── UserAppRepository.java            # Repository JPA
+│   ├── service/
+│   │   ├── JwtAuthenticationService.java     # Service JWT
+│   │   └── UserService.java                  # Service utilisateurs
+│   ├── controller/
+│   │   ├── JwtController.java                # Contrôleur Partie 2
+│   │   └── AuthController.java               # Contrôleur Partie 3
+│   └── config/
+│       ├── SecurityConfig.java               # Configuration sécurité
+│       └── DataInitializer.java              # Initialisation données
+└── src/main/resources/
+    └── application.properties                # Configuration
+```
 
-#### Avec curl
+## 🚀 Installation et exécution
+
+### Prérequis
+- Java 21+
+- Maven 3.8+
+- Postman (pour les tests API)
+
+### Démarrage rapide
+
 ```bash
-# Créer et sauvegarder les cookies
-curl -c cookies.txt -v http://localhost:8080/get-cookie
+# Cloner ou créer le projet
+mkdir spring-security-tp2c
+cd spring-security-tp2c
 
-# Voir le contenu du fichier cookies
-cat cookies.txt
+# Copier tous les fichiers du projet
 
-# Utiliser les cookies dans une autre requête
-curl -b cookies.txt http://localhost:8080/read-cookie
+# Compiler et lancer
+mvn clean compile
+mvn spring-boot:run
 ```
 
-### Test 2 : Lecture des cookies
+### Vérifications au démarrage
+- ✅ Analyse JWT Partie 1 s'affiche en console
+- ✅ Application démarre sur http://localhost:8080
+- ✅ Utilisateurs par défaut créés automatiquement
+- ✅ Console H2 accessible sur http://localhost:8080/h2-console
 
-#### Endpoint : `/read-cookie`
+## 📡 API Endpoints
+
+### 🔓 Partie 2 : JWT Basique
+
+| Méthode | URL | Description |
+|---------|-----|-------------|
+| POST | `/login` | Authentification basique |
+| GET | `/create-jwt` | Génération de token |
+| GET | `/get-jwt` | Visualisation de token |
+
+### 🔐 Partie 3 : JWT + Base de données
+
+| Méthode | URL | Description |
+|---------|-----|-------------|
+| POST | `/api/auth/register` | Création utilisateur |
+| POST | `/api/auth/authenticate` | Authentification avec BDD |
+| GET | `/api/auth/verify-jwt/{jwt}` | Validation token |
+| POST | `/api/auth/me` | Info utilisateur connecté |
+| GET | `/api/auth/users` | Liste utilisateurs |
+
+## 🧪 Tests rapides
+
+### Test Partie 2 - Login basique
+
 ```bash
-curl -b cookies.txt http://localhost:8080/read-cookie
+curl -X POST http://localhost:8080/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"matthieu","password":"password123"}'
 ```
 
-**Réponse attendue :**
-```json
-{
-  "message": "Cookies trouvés : 1",
-  "cookies": {
-    "diginamic_session": "matthieu_tp2b_1234567890"
-  },
-  "details": [...]
-}
-```
+### Test Partie 3 - Authentification BDD
 
-### Test 3 : Cookie sécurisé
-
-#### Endpoint : `/get-secure-cookie`
-- Test avec Postman ou navigateur
-- Observer les options de sécurité (HttpOnly, SameSite, etc.)
-
-### Test 4 : Suppression de cookie
-
-#### Endpoint : `/delete-cookie`
 ```bash
-# Supprimer le cookie par défaut
-curl -b cookies.txt -c cookies.txt http://localhost:8080/delete-cookie
+# 1. Créer un utilisateur
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"test123","email":"test@example.com"}'
 
-# Supprimer un cookie spécifique
-curl -b cookies.txt -c cookies.txt "http://localhost:8080/delete-cookie?name=diginamic_session"
+# 2. S'authentifier
+curl -X POST http://localhost:8080/api/auth/authenticate \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"test123"}'
+
+# 3. Vérifier le token (remplacer TOKEN par le token reçu)
+curl -X GET http://localhost:8080/api/auth/verify-jwt/TOKEN
 ```
 
-### Test 5 : Informations système
+## 🗄️ Base de données
 
-#### Endpoint : `/cookie-info`
-- Donne des infos sur l'état actuel des cookies
-- Instructions de test incluses dans la réponse
+### Configuration H2
+- **URL :** `jdbc:h2:mem:jwt_tp_db`
+- **Console :** http://localhost:8080/h2-console
+- **Username :** `sa`
+- **Password :** `password`
 
-## 🔍 Points de vérification
+### Utilisateurs par défaut
+| Username | Password | Rôle | Email |
+|----------|----------|------|-------|
+| matthieu | password123 | USER | matthieu@diginamic.fr |
+| admin | admin123 | ADMIN | admin@diginamic.fr |
+| user | user123 | USER | user@diginamic.fr |
+| diginamic | formation2024 | USER | formation@diginamic.fr |
 
-### Dans Postman
-- [ ] Cookie visible dans l'onglet "Cookies"
-- [ ] Header `Set-Cookie` dans la réponse
-- [ ] Persistence du cookie entre les requêtes
+## 🔑 Concepts JWT expliqués
 
-### Dans le navigateur
-- [ ] F12 > Application > Cookies > localhost:8080
-- [ ] Cookie `diginamic_session` présent
-- [ ] Valeur du cookie cohérente
-
-### Tests avancés
-- [ ] Cookies multiples (`/test-multiple-cookies`)
-- [ ] Options de sécurité (`/get-secure-cookie`)
-- [ ] Suppression (`/delete-cookie`)
-- [ ] Lecture après suppression
-
-## 🐛 Résolution de problèmes
-
-### Le cookie n'apparaît pas
-1. **Vérifier la réponse HTTP**
-   - Status 200 OK ?
-   - Header `Set-Cookie` présent ?
-
-2. **Dans Postman**
-   - Onglet "Cookies" activé ?
-   - Domain correct (localhost) ?
-
-3. **Dans le navigateur**
-   - DevTools ouvert avant la requête ?
-   - Cookies autorisés ?
-
-### Erreur 403/401
-- Vérifier que `SecurityConfig` désactive l'authentification
-- Redémarrer l'application
-
-### Port déjà utilisé
-```bash
-# Vérifier les processus sur le port 8080
-netstat -ano | findstr :8080
-
-# Ou changer le port dans application.properties
-server.port=8081
+### Structure d'un JWT
+```
+eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtYXR0aGlldSJ9.signature
+[    HEADER    ].[     PAYLOAD     ].[SIGNATURE]
 ```
 
-## 📊 Résultats attendus
-
-### Endpoint `/get-cookie`
-```http
-HTTP/1.1 200 OK
-Set-Cookie: diginamic_session=matthieu_tp2b_1693123456789
-Content-Type: text/plain
-Content-Length: 27
-
-cookie posé avec succès
+### Génération du token
+```java
+String jwt = Jwts.builder()
+    .setSubject(username)           // Subject = nom utilisateur
+    .setIssuedAt(new Date())        // Date d'émission
+    .setExpiration(expiryDate)      // Date d'expiration
+    .signWith(SignatureAlgorithm.HS256, secret.getBytes())
+    .compact();
 ```
 
-### Dans Postman - Onglet Cookies
-```
-Name: diginamic_session
-Value: matthieu_tp2b_1693123456789
-Domain: localhost
-Path: /
-```
-
-### Dans le navigateur - DevTools
-```
-Name: diginamic_session
-Value: matthieu_tp2b_1693123456789
-Domain: localhost
-Path: /
-Expires/Max-Age: Session
-Size: 45
-HttpOnly: false
-Secure: false
-SameSite: Lax
+### Validation du token
+```java
+Claims claims = Jwts.parser()
+    .setSigningKey(secret.getBytes())
+    .parseClaimsJws(token)
+    .getBody();
 ```
 
-## 🎯 Validation du TP
+## 🛡️ Sécurité
 
-✅ **Critères de réussite :**
-1. Application Spring Boot démarre correctement
-2. Endpoint `/get-cookie` répond 200 OK
-3. Cookie visible dans Postman ET navigateur
-4. Cookie persiste entre les requêtes
-5. Valeur du cookie conforme (nom + timestamp)
+### Bonnes pratiques implémentées
+- ✅ **Mots de passe hashés** avec BCrypt
+- ✅ **Tokens signés** avec HMAC-SHA256
+- ✅ **Expiration des tokens** (24h par défaut)
+- ✅ **Validation des entrées** utilisateur
+- ✅ **Séparation des responsabilités** (Service/Controller)
 
-## 🚀 Extensions possibles
+### Points d'amélioration pour la production
+- 🔧 Clé secrète dans variables d'environnement
+- 🔧 Refresh tokens pour prolonger les sessions
+- 🔧 Blacklist des tokens révoqués
+- 🔧 Rate limiting sur les endpoints d'authentification
+- 🔧 HTTPS obligatoire en production
 
-1. **Ajouter d'autres endpoints** (lecture, suppression)
-2. **Tester les options de sécurité** (HttpOnly, Secure, SameSite)
-3. **Gérer l'expiration** des cookies
-4. **Créer une session** utilisateur complète
+## 📊 Réponses aux questions de l'énoncé
 
----
+### Partie 1 : JWT Mystère
 
-**Bon test ! 🍪**
+**JWT à analyser :**
+```
+eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJKZSBuZSBzYWlzIHBhcyIsIm1lc3NhZ2UiOiLDoCBtb2lgbcOqbWUiLCJtZXNzYWdlLWNhY2jDqSI6InRyYXZhaWxsZSwgw6dhIGZpbml0IHRvdWpvdXJzIHBhciBwYXllciIsImxodW1vdXIiOiJjJ2VzdCBpbXBvcnRhbnQiLCJpYXQiOjE3NDQ4MzE5MTV9.wdaFguIzdkNKgVaYmSg5jHgYCDenuf

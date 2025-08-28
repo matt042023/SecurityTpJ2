@@ -7,8 +7,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Configuration Spring Security pour le TP 2b
- * Désactive l'authentification par défaut pour permettre l'accès libre aux endpoints
+ * Configuration Spring Security pour le TP 2c - JWT
+ * Désactive l'authentification par défaut pour permettre l'accès libre aux endpoints du TP
  *
  * @author Matthieu - Formation Java Spring Boot
  */
@@ -28,14 +28,25 @@ public class SecurityConfig {
 
                 // Autoriser toutes les requêtes sans authentification
                 .authorizeHttpRequests(authz -> authz
-                        .anyRequest().permitAll()
+                        .requestMatchers("/h2-console/**").permitAll()  // Console H2
+                        .requestMatchers("/api/auth/**").permitAll()    // Endpoints d'authentification
+                        .requestMatchers("/login").permitAll()         // Endpoint login partie 2
+                        .requestMatchers("/create-jwt").permitAll()     // Endpoints JWT
+                        .requestMatchers("/get-jwt").permitAll()
+                        .requestMatchers("/verify-jwt/**").permitAll()
+                        .requestMatchers("/create-custom-jwt").permitAll()
+                        .requestMatchers("/token-info").permitAll()
+                        .anyRequest().permitAll()  // Tout le reste autorisé pour le TP
                 )
 
-                // Pas de formulaire de login
+                // Pas de formulaire de login Spring Security
                 .formLogin(form -> form.disable())
 
                 // Pas d'authentification HTTP Basic
-                .httpBasic(basic -> basic.disable());
+                .httpBasic(basic -> basic.disable())
+
+                // Configuration pour la console H2
+                .headers(headers -> headers.frameOptions().disable());
 
         return http.build();
     }
